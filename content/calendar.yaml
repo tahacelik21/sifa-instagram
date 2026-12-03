@@ -105,8 +105,8 @@ days:
       caption: |
         Sarfa başlayan herkesin ilk karşılaştığı metin: el-Emsile.
 
-        Emsile "örnekler" demek. Tek bir fiilin — نَصَرَ — otuz beş ayrı çekimini
-        sırayla önüne koyar. Kural anlatmaz, örnek gösterir.
+        Emsile "örnekler" demek. Tek bir fiilin — نَصَرَ — yirmi dört ayrı
+        çekimini sırayla önüne koyar: on üçü fiil, on biri isim. Kural anlatmaz, örnek gösterir.
         Klasik usulün mantığı budur: önce kalıbı göz tanır, kural sonra gelir.
 
         Emsile'de maksat ezber değil, ritim. Sesli okunur, sıra bozulmaz,
@@ -133,10 +133,10 @@ days:
           dur: 3.0
         - type: stat
           kicker: "EMSİLE-İ MUHTELİFE"
-          big: "35"
-          label: "ayrı çekim"
-          body: "Mâzî, muzârî, emir, nehiy, ism-i fâil, ism-i mef'ûl… sırayla."
-          dur: 3.2
+          big: "24"
+          label: "ayrı sîga"
+          body: "On üçü fiil, on biri isim. Mâzî, muzârî, emir, nehiy, ism-i fâil, ism-i mef'ûl…"
+          dur: 3.4
         - type: list
           kicker: "NASIL OKUNUR"
           tr: "Üç usul"
@@ -1257,11 +1257,11 @@ days:
           tr: "Kendinden sonraki ismi esre yapan harfler."
           dur: 3.4
         - type: stat
-          kicker: "KLASİK SAYIM"
-          big: "17"
+          kicker: "YAYGIN SAYIM"
+          big: "20"
           label: "harf"
-          body: "Kimi sayımlarda daha fazla zikredilir."
-          dur: 3.2
+          body: "Basra ekolünün çekirdek listesinde 17 sayılır; bazı eserlerde 21'e çıkar."
+          dur: 3.6
         - type: list
           kicker: "EN ÇOK KULLANILANLAR"
           tr: "Tanıdık yüzler"
