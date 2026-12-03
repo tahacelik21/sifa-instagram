@@ -39,29 +39,33 @@ koyar, sonunda alıştırma sorar.
 اَلْبَلَاغَةُ الْوَاضِحَة.
 
 11
-00:00:20,829 --> 00:00:23,030
-Ali Cârim'in alıştırmalı belâgat kitabı.
+00:00:20,829 --> 00:00:23,064
+Ali Cârim ve Mustafa Emîn'in alıştırmalı
 
 12
-00:00:23,830 --> 00:00:26,653
-Sıra şöyle kurulabilir: önce vâdıha, sonra
+00:00:23,064 --> 00:00:24,070
+belâgat kitabı.
 
 13
-00:00:26,653 --> 00:00:28,947
-Telhîs. Kavram oturunca klasik metin
+00:00:24,870 --> 00:00:27,693
+Sıra şöyle kurulabilir: önce vâdıha, sonra
 
 14
-00:00:28,947 --> 00:00:31,300
-kolaylaşır. Aynı terimleri ikinci kez
+00:00:27,693 --> 00:00:29,987
+Telhîs. Kavram oturunca klasik metin
 
 15
-00:00:31,300 --> 00:00:33,241
-gördüğünde zihin onları tanır.
+00:00:29,987 --> 00:00:32,340
+kolaylaşır. Aynı terimleri ikinci kez
 
 16
-00:00:34,041 --> 00:00:35,622
-Köprü kurmaktan çekinme.
+00:00:32,340 --> 00:00:34,281
+gördüğünde zihin onları tanır.
 
 17
-00:00:35,622 --> 00:00:37,906
+00:00:35,081 --> 00:00:36,662
+Köprü kurmaktan çekinme.
+
+18
+00:00:36,662 --> 00:00:38,946
 Hedef yine klasik metni okuyabilmek.

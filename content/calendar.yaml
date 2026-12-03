@@ -658,7 +658,7 @@ days:
         - type: point
           kicker: "NEDEN ف ع ل"
           tr: "“Yapmak” kökü seçilmiş."
-          body: "Her dilde olduğu gibi en temel fiil."
+          body: "Anlamı en genel fiillerden biri; ölçü için elverişli."
           dur: 3.0
         - type: cta
           tr: "Tartmayı öğren."
@@ -1433,8 +1433,8 @@ days:
         Sülâsî mezîd on iki bâbdır:
         bir harf eklenenler (3), iki harf eklenenler (5), üç harf eklenenler (4).
 
-        Her bâbın kattığı anlam bellidir. Mesela إِسْتَفْعَلَ çoğu zaman
-        "istemek" anlamı katar: غَفَرَ bağışladı → إِسْتَغْفَرَ bağışlanma diledi.
+        Her bâbın kattığı anlam bellidir. Mesela اِسْتَفْعَلَ çoğu zaman
+        "istemek" anlamı katar: غَفَرَ bağışladı → اِسْتَغْفَرَ bağışlanma diledi.
       scenes:
         - type: hook
           kicker: "SARF"
@@ -1462,9 +1462,9 @@ days:
           dur: 3.6
         - type: compare
           kicker: "ÖRNEK"
-          tr: "إِسْتَفْعَلَ — “istemek”"
+          tr: "اِسْتَفْعَلَ — “istemek”"
           left:  {ar: "غَفَرَ", title: "gafera", text: "bağışladı"}
-          right: {ar: "إِسْتَغْفَرَ", title: "istağfera", text: "bağışlanma diledi"}
+          right: {ar: "اِسْتَغْفَرَ", title: "istağfera", text: "bağışlanma diledi"}
           dur: 3.6
         - type: cta
           tr: "Bâbı bil, anlamı tahmin et."
@@ -1481,7 +1481,7 @@ days:
         - type: compare
           tr: "Harf eklenince"
           left:  {ar: "غَفَرَ", title: "gafera", text: "bağışladı"}
-          right: {ar: "إِسْتَغْفَرَ", title: "istağfera", text: "bağışlanma diledi"}
+          right: {ar: "اِسْتَغْفَرَ", title: "istağfera", text: "bağışlanma diledi"}
           vo: "غَفَرَ bağışladı, اِسْتَغْفَرَ bağışlanma diledi."
         - type: cta
           tr: "Gönderide ayrıntısı"
@@ -4628,10 +4628,10 @@ days:
           vo: "أَنْ، لَنْ، كَيْ، إِذَنْ. Dördü de muzârinin sonunu fetha yapar."
         - type: point
           kicker: "ÖRNEK"
-          ar: "لَنْ أَنْسَى"
-          tr: "Asla unutmayacağım."
+          ar: "لَنْ أَكْتُبَ"
+          tr: "Asla yazmayacağım."
           body: "لَنْ geldi, sonu fetha oldu."
-          vo: "لَنْ أَنْسَى. Asla unutmayacağım. لَنْ geldi, fiilin sonu fetha oldu."
+          vo: "لَنْ أَكْتُبَ. Asla yazmayacağım. لَنْ geldi, fiilin sonu fetha oldu."
         - type: point
           kicker: "GİZLİ أَنْ"
           tr: "Bazı harfler gizli أَنْ ile nasb eder."
@@ -5137,7 +5137,7 @@ days:
           kicker: "MÎMÎ MASTAR"
           ar: "اَلْمَصْدَرُ الْمِيمِي"
           tr: "Başında mîm olan mastar."
-          body: "مَضْرِب — vurma işi"
+          body: "مَضْرَب — vurma işi"
           dur: 3.8
         - type: concept
           kicker: "MASTAR-I MERRE"
@@ -6038,7 +6038,7 @@ days:
         - type: book
           kicker: "ŞİFA YAYINEVİ"
           book: belagatul-vadiha
-          vo: "اَلْبَلَاغَةُ الْوَاضِحَة. Ali Cârim'in alıştırmalı belâgat kitabı."
+          vo: "اَلْبَلَاغَةُ الْوَاضِحَة. Ali Cârim ve Mustafa Emîn'in alıştırmalı belâgat kitabı."
         - type: point
           kicker: "SIRA"
           tr: "Önce vâdıha, sonra Telhîs."
@@ -7138,7 +7138,7 @@ days:
       caption: |
         Bir metnin asırlarca okutulması tesadüf değildir. Mültekâ'l-Ebhur
         Osmanlı medreselerinde Hanefî fıkhının ana metinlerinden biri oldu;
-        kadılar ona göre hüküm verdi, talebeler onu ezberledi.
+        mahkemelerde başvurulan ana kaynaklardan biriydi, talebeler onu ezberledi.
 
         Sebebi derli toplu olması: dağınık mesele yığını yerine
         düzenli bir çerçeve sunar. Kısadır ama eksik değildir.
@@ -7158,8 +7158,8 @@ days:
         - type: point
           kicker: "YERİ"
           tr: "Osmanlı medreselerinin ana metinlerinden."
-          body: "Kadılar ona göre hüküm verdi."
-          vo: "Osmanlı medreselerinde Hanefî fıkhının ana metinlerinden biri oldu. Kadılar ona göre hüküm verdi. Bir metnin mahkemede dayanak olması, güvenilirliğinin ölçüsüdür."
+          body: "Mahkemelerde başvurulan ana kaynaklardan biriydi."
+          vo: "Osmanlı medreselerinde Hanefî fıkhının ana metinlerinden biri oldu. Mahkemelerde başvurulan ana kaynaklardan biriydi. Bir metnin mahkemede dayanak olması, güvenilirliğinin ölçüsüdür."
         - type: point
           kicker: "SEBEBİ"
           tr: "Derli toplu olması."
