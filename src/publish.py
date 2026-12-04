@@ -4,9 +4,16 @@ Instagram medyayı kendi sunucusuyla indiriyor — dosyaların herkese açık bi
 HTTPS adresinde durması gerekiyor (MEDIA_BASE). Doğrudan dosya yükleme yalnız
 Facebook Login for Business kuran uygulamalara açık, bu yüzden kullanmıyoruz.
 
+    python -m src.publish                         # vakti gelmiş, yayınlanmamış ne varsa
     python -m src.publish --slot post --deneme    # hiçbir şey yayınlamaz, kontrol eder
     python -m src.publish --slot post
     python -m src.publish --slot story --gun 3
+    python -m src.publish --eksikler              # neyin kaçtığını listele
+
+GitHub Actions zamanlanmış işleri saatinde çalıştırmayı garanti etmiyor; saatlerce
+gecikiyor, bazen hiç çalışmıyor. Bu yüzden her yayın content/yayinlandi.txt'ye
+kaydediliyor, iş günde dört kez tetikleniyor ve her çalıştırma kaydı okuyup eksik
+kalanı tamamlıyor. Kayıt aynı şeyin iki kez yayınlanmasını da engelliyor.
 
 Gerekli ortam değişkenleri (.env ya da GitHub Secrets):
     IG_USER_ID    Instagram profesyonel hesabının kimliği
@@ -20,7 +27,7 @@ import os
 import pathlib
 import sys
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 
 import requests
 import yaml
@@ -33,6 +40,13 @@ for _s in (sys.stdout, sys.stderr):
 # yalnız requests + pyyaml kurulu olsun yeter, playwright/ffmpeg gerekmiyor.
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONTENT, OUT = ROOT / "content", ROOT / "out"
+
+
+# Yayın kaydı: "04-story 18021820808953113 2026-12-04T17:47Z" satırları.
+# Ekleme yapılan bir dosya — iki çalıştırma aynı anda yazsa bile git çakışmıyor.
+KAYIT = CONTENT / "yayinlandi.txt"
+PENCERE = 2                            # en çok kaç gün geriye telafi edilir
+SAAT = {"story": 9, "post": 16}        # slotun vakti (UTC) — cron saatleriyle aynı
 
 
 def load_calendar() -> dict[int, dict]:
@@ -131,6 +145,39 @@ def _yayinla(cid: str) -> str:
     return _call("POST", f"{_env('IG_USER_ID')}/media_publish", creation_id=cid)["id"]
 
 
+def _yayinlananlar() -> set[str]:
+    if not KAYIT.exists():
+        return set()
+    satir = KAYIT.read_text(encoding="utf-8").splitlines()
+    return {s.split()[0] for s in satir if s.strip() and not s.startswith("#")}
+
+
+def _kaydet(day: int, slot: str, mid: str) -> None:
+    with KAYIT.open("a", encoding="utf-8") as f:
+        damga = f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%MZ}"
+        print(f"{day:02d}-{slot} {mid} {damga}", file=f)
+
+
+def eksikler(now: datetime | None = None) -> list[tuple[int, str]]:
+    """Vakti geçmiş ama yayınlanmamış slotlar, en eskisi başta.
+
+    PENCERE günden eskisine bakılmıyor: story 24 saatte düşüyor, bir haftalık
+    gecikmeyle yayınlamanın anlamı yok. Onlar elle yayınlanır."""
+    now = now or datetime.now(timezone.utc)
+    var, cal, bugun = _yayinlananlar(), load_calendar(), gun_for(now.date())
+    kacan = []
+    for gun in range(max(1, bugun - PENCERE), bugun + 1):
+        if gun not in cal:
+            continue
+        for slot in ("story", "post"):
+            if f"{gun:02d}-{slot}" in var:
+                continue
+            if gun == bugun and now.hour < SAAT[slot]:
+                continue                       # vakti henüz gelmemiş
+            kacan.append((gun, slot))
+    return kacan
+
+
 def publish(day: int, slot: str, deneme: bool = False, kap: bool = False) -> str | None:
     cal = load_calendar()
     if day not in cal:
@@ -171,6 +218,7 @@ def publish(day: int, slot: str, deneme: bool = False, kap: bool = False) -> str
         print(f"  Meta medyayı indirdi ve kabul etti (konteyner {cid}) — yayınlanmadı")
         return None
     mid = _yayinla(cid)
+    _kaydet(day, slot, mid)
     print(f"  yayınlandı → https://www.instagram.com/p/ (media id {mid})")
     return mid
 
@@ -186,16 +234,22 @@ def main(argv=None):
                     help="konteyner oluştur ama yayınlama — medya kabul ediliyor mu diye bak")
     ap.add_argument("--hesap", action="store_true",
                     help="token ve hesap kimliği doğru mu, tek istekle kontrol et")
+    ap.add_argument("--eksikler", action="store_true",
+                    help="vakti geçmiş ama yayınlanmamış ne varsa listele, yayınlama")
     a = ap.parse_args(argv)
 
+    if a.eksikler:
+        kacan = eksikler()
+        for g, s in kacan:
+            print(f"{g:02d}-{s}")
+        if not kacan:
+            print("eksik yok")
+        return
     if a.hesap:
         d = _call("GET", _env("IG_USER_ID"), fields="username,name,followers_count")
         print(f"bağlantı tamam → @{d.get('username')} ({d.get('name', '')}), "
               f"{d.get('followers_count', '?')} takipçi")
         return
-    if not a.slot:
-        raise SystemExit("--slot post|story gerekli")
-
     gun = a.gun or gun_for(date.today())
     if gun < 1:
         print(f"Yayın {_plan()['baslangic']} tarihinde başlıyor, henüz erken.")
@@ -203,7 +257,18 @@ def main(argv=None):
     if gun > max(load_calendar()):
         print(f"Takvim {max(load_calendar())}. günde bitti — content/calendar.yaml'a yeni gün ekle.")
         return
-    publish(gun, a.slot, deneme=a.deneme, kap=a.kap)
+
+    if a.slot:                                  # elle: tam olarak isteneni yayınla
+        publish(gun, a.slot, deneme=a.deneme, kap=a.kap)
+        return
+
+    # Otomatik: kaydı oku, vakti geçmiş ama çıkmamış ne varsa sırayla yayınla.
+    kacan = eksikler()
+    if not kacan:
+        print(f"gün {gun:02d} · yayınlanacak yeni bir şey yok")
+        return
+    for g, s in kacan:
+        publish(g, s, deneme=a.deneme, kap=a.kap)
 
 
 if __name__ == "__main__":

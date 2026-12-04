@@ -1,0 +1,9 @@
+# Yayınlanan slotlar. src/publish.py her yayından sonra buraya bir satır ekler.
+# Bu dosya olmadan kaçan yayın anlaşılmıyor; silinirse yayınlananlar tekrar çıkar.
+# İlk altı satır elle girildi (1-4 Aralık 2026, kayıt sistemi kurulmadan önce).
+01-post 18420003514085486 2026-12-01T06:26Z
+02-story 17887357902528930 2026-12-02T06:38Z
+02-post elle-yeniden 2026-12-03T19:45Z
+03-story 18121390444797587 2026-12-03T11:03Z
+03-post 18123308159594778 2026-12-03T17:50Z
+04-story 18021820808953113 2026-12-04T17:47Z

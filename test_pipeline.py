@@ -170,8 +170,43 @@ def test_publish():
     print(f"  yayın: gün hesabı tamam, karusel {karusel}. günde {len(slaytlar)} slayt")
 
 
+def test_eksikler():
+    """Güvenlik ağı: kayıtta olan tekrar çıkmıyor, kaçan yakalanıyor."""
+    import datetime
+    from src import publish
+
+    bas = publish._plan()["baslangic"]
+    utc = datetime.timezone.utc
+    gercek = publish._yayinlananlar
+
+    def sahne(kayit, gun, saat):
+        publish._yayinlananlar = lambda: set(kayit)
+        an = datetime.datetime.combine(bas + datetime.timedelta(days=gun - 1),
+                                       datetime.time(saat), tzinfo=utc)
+        return publish.eksikler(an)
+
+    try:
+        # 3. günün sabahı, hiçbir şey yayınlanmamış: 1-3 arası vakti geçen her şey
+        assert sahne(set(), 3, 10) == [(1, "story"), (1, "post"),
+                                       (2, "story"), (2, "post"), (3, "story")]
+        # post'un vakti (16 UTC) gelmemişse listeye girmiyor
+        assert (3, "post") not in sahne(set(), 3, 10)
+        assert (3, "post") in sahne(set(), 3, 17)
+        # kayıtta olan bir daha çıkmıyor
+        assert sahne({"03-story"}, 3, 10) == [(1, "story"), (1, "post"),
+                                              (2, "story"), (2, "post")]
+        # PENCERE'den eskisi elde kalıyor — story 24 saatte düşüyor
+        kacan = sahne(set(), 6, 20)
+        assert min(g for g, _ in kacan) == 6 - publish.PENCERE, kacan
+    finally:
+        publish._yayinlananlar = gercek
+
+    gercekten = publish.eksikler()
+    print(f"  güvenlik ağı: pencere {publish.PENCERE} gün, şu an eksik {len(gercekten)}")
+
+
 if __name__ == "__main__":
-    for fn in (test_calendar, test_themes, test_timeline_and_html, test_cues, test_audio, test_caption, test_publish):
+    for fn in (test_calendar, test_themes, test_timeline_and_html, test_cues, test_audio, test_caption, test_publish, test_eksikler):
         print(f"{fn.__name__} …")
         fn()
     print("\nhepsi geçti.")

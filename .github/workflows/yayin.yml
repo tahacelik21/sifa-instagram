@@ -1,17 +1,24 @@
 name: Instagram yayını
 
+# GitHub zamanlanmış işleri saatinde çalıştırmayı garanti etmiyor — yoğunlukta
+# saatlerce gecikiyor, bazen hiç çalışmıyor (1 Aralık'ta story yayını böyle kaçtı).
+# Bu yüzden her slot için bir de yedek saat var. Yayınlananlar
+# content/yayinlandi.txt'ye kaydediliyor; çıkmış olan ikinci kez çıkmıyor,
+# kaçan ise bir sonraki çalıştırmada tamamlanıyor (bkz. src/publish.py → eksikler).
 on:
   schedule:
     # Saatler UTC. Türkiye saati = UTC + 3.
     - cron: "0 9 * * *"      # 12:00 TR — story
+    - cron: "0 12 * * *"     # 15:00 TR — yedek
     - cron: "0 16 * * *"     # 19:00 TR — post
+    - cron: "0 19 * * *"     # 22:00 TR — yedek
   workflow_dispatch:
     inputs:
       slot:
-        description: "post / story"
+        description: "Boş bırakılırsa eksik ne varsa yayınlanır"
         type: choice
-        options: [post, story]
-        default: post
+        options: ["", post, story]
+        default: ""
       gun:
         description: "Takvim günü (boşsa tarihten hesaplanır)"
         type: string
@@ -19,6 +26,10 @@ on:
         description: "Yayınlama, sadece dosyaları kontrol et"
         type: boolean
         default: true
+
+# Yayın kaydını depoya geri yazabilmek için.
+permissions:
+  contents: write
 
 jobs:
   yayinla:
@@ -38,14 +49,22 @@ jobs:
           SLOT_IN: ${{ inputs.slot }}
           GUN_IN: ${{ inputs.gun }}
           DENEME_IN: ${{ inputs.deneme }}
-          CRON: ${{ github.event.schedule }}
         run: |
-          slot="$SLOT_IN"
-          if [ -z "$slot" ]; then
-            if [ "$CRON" = "0 9 * * *" ]; then slot=story; else slot=post; fi
-          fi
-          args="--slot $slot"
+          args=""
+          if [ -n "$SLOT_IN" ]; then args="--slot $SLOT_IN"; fi
           if [ -n "$GUN_IN" ]; then args="$args --gun $GUN_IN"; fi
           if [ "$DENEME_IN" = "true" ]; then args="$args --deneme"; fi
           python -m src.publish $args
 
+      - name: Yayın kaydını işle
+        if: always()
+        run: |
+          if git diff --quiet content/yayinlandi.txt; then
+            echo "yeni yayın yok, kayıt değişmedi"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/yayinlandi.txt
+          git commit -m "Yayın kaydı: $(date -u '+%Y-%m-%d %H:%M')"
+          git pull --rebase --autostash && git push
