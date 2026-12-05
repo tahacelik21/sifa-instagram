@@ -237,22 +237,40 @@ okur: çıkmış olan ikinci kez çıkmaz, kaçan ise en çok 2 gün geriye kada
 tamamlanır (`python -m src.publish --eksikler` neyin kaçtığını söyler).
 Daha eskisi elle: `--slot story --gun 1`.
 
+Story 12:00, gönderi 17:00 (Türkiye saati). Saatler üç yerde birlikte duruyor,
+biri değişirse üçü de değişmeli:
+
+| Nerede | Ne için |
+|---|---|
+| `src/publish.py` → `SAAT` | slotun vakti geldi mi (UTC) |
+| `.github/workflows/yayin.yml` → `cron` | GitHub'ın yedek tetiklemesi (UTC) |
+| Görev Zamanlayıcı görevleri | asıl tetikleme (yerel saat) |
+
 GitHub'ın zamanlayıcısı saat tutmuyor — 1-11 saat geciktiği, bütün gün hiç
 çalışmadığı görüldü. Bu yüzden saati dükkandaki sürekli açık bilgisayar
-tutuyor; Görev Zamanlayıcı'daki iki görev `scripts/yayinla.cmd` ile GitHub'daki
-işi 12:00 ve 19:00'da tetikliyor. Yeni bir bilgisayarda kurmak için:
+tutuyor, GitHub'ın cron'ları yedekte duruyor.
+
+### Tetiklemeyi bir bilgisayara kurmak
+
+O bilgisayarda yalnız `gh` gerekiyor — depoyu klonlamak gerekmiyor, betik
+depodan bağımsız çalışıyor. Önce `gh auth status` ile girişi doğrula, sonra:
 
 ```powershell
-schtasks /Create /TN "SifaIG-story" /TR '"C:\Projects\sifa_instagram_otomasyon\scripts\yayinla.cmd"' /SC DAILY /ST 12:00 /F
+New-Item -ItemType Directory -Force C:\sifa-yayin | Out-Null; Set-Content C:\sifa-yayin\yayinla.cmd -Encoding ascii -Value '@echo off', 'echo [%date% %time%] tetikleniyor >> "%TEMP%\sifa-yayin.log"', 'gh workflow run yayin.yml -R tahacelik21/sifa-instagram -f deneme=false >> "%TEMP%\sifa-yayin.log" 2>&1'
 ```
 
 ```powershell
-schtasks /Create /TN "SifaIG-gonderi" /TR '"C:\Projects\sifa_instagram_otomasyon\scripts\yayinla.cmd"' /SC DAILY /ST 19:00 /F
+schtasks /Create /TN "SifaIG-story" /TR '"C:\sifa-yayin\yayinla.cmd"' /SC DAILY /ST 12:00 /F
 ```
 
-O bilgisayarda `gh` kurulu ve giriş yapılmış olmalı. Bilgisayar kapalıysa
-görev kaçar; GitHub'ın kendi zamanlayıcısı yedek olarak duruyor, geç de olsa
-yayınlıyor. Tetikleme günlüğü: `%TEMP%\sifa-yayin.log`.
+```powershell
+schtasks /Create /TN "SifaIG-gonderi" /TR '"C:\sifa-yayin\yayinla.cmd"' /SC DAILY /ST 17:00 /F
+```
+
+Görev yalnız oturum açıkken çalışır (`Interactive only`); kilit ekranı sorun
+değil, oturum kapatılmışsa çalışmaz. Bilgisayar kapalıysa görev kaçar,
+GitHub'ın cron'u geç de olsa yayınlar. Tetikleme günlüğü:
+`%TEMP%\sifa-yayin.log`. Görevi silmek: `schtasks /Delete /TN "SifaIG-story" /F`.
 
 ---
 

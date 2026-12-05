@@ -46,7 +46,7 @@ CONTENT, OUT = ROOT / "content", ROOT / "out"
 # Ekleme yapılan bir dosya — iki çalıştırma aynı anda yazsa bile git çakışmıyor.
 KAYIT = CONTENT / "yayinlandi.txt"
 PENCERE = 2                            # en çok kaç gün geriye telafi edilir
-SAAT = {"story": 9, "post": 16}        # slotun vakti (UTC) — cron saatleriyle aynı
+SAAT = {"story": 9, "post": 14}        # slotun vakti (UTC) — 12:00 ve 17:00 TR
 
 
 def load_calendar() -> dict[int, dict]:

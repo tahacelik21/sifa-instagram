@@ -10,8 +10,8 @@ on:
     # Saatler UTC. Türkiye saati = UTC + 3.
     - cron: "0 9 * * *"      # 12:00 TR — story
     - cron: "0 12 * * *"     # 15:00 TR — yedek
-    - cron: "0 16 * * *"     # 19:00 TR — post
-    - cron: "0 19 * * *"     # 22:00 TR — yedek
+    - cron: "0 14 * * *"     # 17:00 TR — post
+    - cron: "0 17 * * *"     # 20:00 TR — yedek
   workflow_dispatch:
     inputs:
       slot:
