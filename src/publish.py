@@ -219,7 +219,9 @@ def publish(day: int, slot: str, deneme: bool = False, kap: bool = False) -> str
         return None
     mid = _yayinla(cid)
     _kaydet(day, slot, mid)
-    print(f"  yayınlandı → https://www.instagram.com/p/ (media id {mid})")
+    # Kısa kodu Instagram veriyor, medya kimliğinden türetilemiyor — sorup yazıyoruz.
+    link = _call("GET", mid, fields="permalink").get("permalink", "")
+    print(f"  yayınlandı → {link or f'media id {mid}'}")
     return mid
 
 
