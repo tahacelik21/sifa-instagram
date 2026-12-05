@@ -230,6 +230,30 @@ saatler `.github/workflows/yayin.yml` içinde.
 Instagram medyayı verdiğin adresten kendisi indirdiği için `out/` klasörü
 depoya giriyor ve depo herkese açık olmak zorunda.
 
+### Yayın kaydı ve saat
+
+`content/yayinlandi.txt` çıkan her slotu kaydeder. Her çalıştırma bu kaydı
+okur: çıkmış olan ikinci kez çıkmaz, kaçan ise en çok 2 gün geriye kadar
+tamamlanır (`python -m src.publish --eksikler` neyin kaçtığını söyler).
+Daha eskisi elle: `--slot story --gun 1`.
+
+GitHub'ın zamanlayıcısı saat tutmuyor — 1-11 saat geciktiği, bütün gün hiç
+çalışmadığı görüldü. Bu yüzden saati dükkandaki sürekli açık bilgisayar
+tutuyor; Görev Zamanlayıcı'daki iki görev `scripts/yayinla.cmd` ile GitHub'daki
+işi 12:00 ve 19:00'da tetikliyor. Yeni bir bilgisayarda kurmak için:
+
+```powershell
+schtasks /Create /TN "SifaIG-story" /TR '"C:\Projects\sifa_instagram_otomasyon\scripts\yayinla.cmd"' /SC DAILY /ST 12:00 /F
+```
+
+```powershell
+schtasks /Create /TN "SifaIG-gonderi" /TR '"C:\Projects\sifa_instagram_otomasyon\scripts\yayinla.cmd"' /SC DAILY /ST 19:00 /F
+```
+
+O bilgisayarda `gh` kurulu ve giriş yapılmış olmalı. Bilgisayar kapalıysa
+görev kaçar; GitHub'ın kendi zamanlayıcısı yedek olarak duruyor, geç de olsa
+yayınlıyor. Tetikleme günlüğü: `%TEMP%\sifa-yayin.log`.
+
 ---
 
 ## Marka kimliği
