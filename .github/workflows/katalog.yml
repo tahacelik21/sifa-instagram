@@ -1,0 +1,38 @@
+name: Ürün kataloğu
+
+# Commerce Manager feed'i bir adresten okuyor; dosya depoda sabit durursa fiyat
+# ve stok eskir. Bu iş her gece feed'i siteden yeniden üretip depoya işliyor.
+# Değişiklik yoksa commit de yok.
+on:
+  schedule:
+    - cron: "0 1 * * *"      # 04:00 TR
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  katalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pyyaml
+
+      # Siteden bir ürün okunamazsa iş kırmızı yanar; feed eski hâliyle kalır,
+      # yarım feed depoya girmez.
+      - run: python -m src.katalog
+
+      - name: Feed'i işle
+        run: |
+          if git diff --quiet out/katalog.csv; then
+            echo "fiyat ve stok aynı, feed değişmedi"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add out/katalog.csv
+          git commit -m "Katalog feed'i güncellendi: $(date -u '+%Y-%m-%d')"
+          git pull --rebase --autostash && git push

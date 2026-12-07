@@ -205,8 +205,46 @@ def test_eksikler():
     print(f"  güvenlik ağı: pencere {publish.PENCERE} gün, şu an eksik {len(gercekten)}")
 
 
+
+
+def test_katalog():
+    """Meta feed'i: zorunlu sütunlar, tekrarlayan id yok, fiyat biçimi."""
+    import collections
+    import csv as _csv
+    import re as _re
+    from src import katalog
+
+    yol = katalog.CIKTI
+    assert yol.exists(), "out/katalog.csv yok — python -m src.katalog"
+    satir = list(_csv.DictReader(yol.open(encoding="utf-8")))
+    assert len(satir) >= 60, f"feed fazla kısa: {len(satir)}"
+    assert list(satir[0]) == katalog.SUTUNLAR, list(satir[0])
+
+    for alan in ("id", "title", "description", "availability", "price", "link",
+                 "image_link", "brand"):
+        bos = [s["id"] for s in satir if not s[alan]]
+        assert not bos, f"{alan} boş: {bos[:3]}"
+
+    tekrar = [k for k, v in collections.Counter(s["id"] for s in satir).items() if v > 1]
+    assert not tekrar, f"tekrarlayan id: {tekrar}"
+
+    for s in satir:
+        assert _re.fullmatch(r"\d+\.\d{2} [A-Z]{3}", s["price"]), s["price"]
+        assert s["availability"] in ("in stock", "out of stock"), s["availability"]
+        assert s["link"].startswith("https://"), s["link"]
+        assert "no-image" not in s["image_link"], f"vekil görsel: {s['id']}"
+
+    # item_group_id yalnız gerçek varyant çiftlerinde dolu olmalı
+    grup = collections.Counter(s["item_group_id"] for s in satir if s["item_group_id"])
+    kotu = {g: n for g, n in grup.items() if n != 2}
+    assert not kotu, f"varyant grubu 2 olmalı: {kotu}"
+
+    stoksuz = sum(1 for s in satir if s["availability"] == "out of stock")
+    print(f"  katalog: {len(satir)} ürün, {len(grup)} varyant çifti, {stoksuz} stokta değil")
+
+
 if __name__ == "__main__":
-    for fn in (test_calendar, test_themes, test_timeline_and_html, test_cues, test_audio, test_caption, test_publish, test_eksikler):
+    for fn in (test_calendar, test_themes, test_timeline_and_html, test_cues, test_audio, test_caption, test_publish, test_eksikler, test_katalog):
         print(f"{fn.__name__} …")
         fn()
     print("\nhepsi geçti.")
