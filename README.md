@@ -274,6 +274,31 @@ GitHub'ın cron'u geç de olsa yayınlar. Tetikleme günlüğü:
 
 ---
 
+## Ürün kataloğu (Meta reklamları)
+
+```bash
+python -m src.katalog              # out/katalog.csv üret
+python -m src.katalog --kontrol    # yazmadan denetle
+```
+
+Siteden her ürünün `schema.org/Product` JSON-LD'si okunuyor: isim, ISBN, fiyat,
+stok, görsel. **Fiyat burada tutulmuyor** — tek kaynak site, feed her üretimde
+oradan okunuyor, fiyat değişince kendiliğinden düzeliyor. Her gece
+`.github/workflows/katalog.yml` tazeliyor.
+
+Feed adresi — Commerce Manager'da **zamanlanmış akış** olarak bunu ver:
+
+```
+https://raw.githubusercontent.com/tahacelik21/sifa-instagram/main/out/katalog.csv
+```
+
+Feed'e girmeyen ürün: sitede gerçek fotoğrafı olmayan (vekil `no-image`
+görseli duran) ürünler dışarıda kalıyor — reklamda boş kutu görünmesin diye.
+`--kontrol` hangileri olduğunu söyler; siteye fotoğraf eklenince kendiliğinden
+girerler.
+
+---
+
 ## Marka kimliği
 
 `brand.yaml` — tek kaynak. Renkler sitenin CSS'inden (`#d92133`) ve
