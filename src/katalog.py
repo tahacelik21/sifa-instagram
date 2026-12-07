@@ -90,8 +90,11 @@ def _satir(slug: str, url: str, kitap: dict, html: str) -> tuple[dict, list[str]
     stok = "in stock" if "InStock" in str(teklif.get("availability", "")) else "out of stock"
     fiyat = str(teklif.get("price", "")).strip()
     gorsel = str(urun.get("image", "")).replace(*BUYUK_GORSEL)
-    # Varyantın kendi slug'ı yok; kimliği ISBN'den, yoksa adresin son parçasından.
-    kimlik = str(urun.get("sku") or "").strip() or url.rstrip("/").rsplit("/", 1)[-1]
+    # Kimlik sitenin kendi ürün numarası (JSON-LD'de productID, ürün
+    # kartlarında data-prd-id). ISBN değil: ISBN liste sayfalarındaki kartlarda
+    # yok, o yüzden AddToCart olayı onu gönderemiyor. Aynı anahtar her yerde
+    # olsun diye bu seçildi — bkz. PIXEL-SARTNAMESI.md. ISBN gtin alanında duruyor.
+    kimlik = str(urun.get("productID") or "").strip() or url.rstrip("/").rsplit("/", 1)[-1]
 
     aciklama = re.sub(r"\s+", " ", (urun.get("description") or "")).strip()[:4000]
     satir = {
