@@ -80,6 +80,9 @@ def _jsonld(html: str) -> tuple[dict, str]:
     return urun, kategori
 
 
+FOTOGRAF_YOK = "gerçek ürün fotoğrafı (sitede vekil görsel var)"
+
+
 def _satir(slug: str, url: str, kitap: dict, html: str) -> tuple[dict, list[str]]:
     """JSON-LD'den bir feed satırı. İkinci dönen değer eksik alanların listesi."""
     urun, kategori = _jsonld(html)
@@ -118,14 +121,16 @@ def _satir(slug: str, url: str, kitap: dict, html: str) -> tuple[dict, list[str]
     # Sitede fotoğrafı olmayan ürüne "no-image" vekili konuyor; onu feed'e
     # koymak reklamda boş kutu demek, dışarıda bıraksın da fotoğraf eklenir.
     if "no-image" in satir["image_link"]:
-        eksik.append("gerçek ürün fotoğrafı (sitede vekil görsel var)")
+        eksik.append(FOTOGRAF_YOK)
     return satir, eksik
 
 
-def topla(kontrol: bool = False) -> tuple[list[dict], list[str]]:
+def topla(kontrol: bool = False) -> tuple[list[dict], list[str], list[str]]:
+    """Üçüncü dönen değer uyarılar: ürünü feed dışında bırakan ama feed'i
+    geçersiz kılmayan durumlar."""
     oturum = requests.Session()
     oturum.headers["User-Agent"] = AJANS
-    satirlar, sorunlar = [], []
+    satirlar, sorunlar, uyarilar = [], [], []
 
     data = _kitaplar()
     hedefler = _urls(data)
@@ -141,7 +146,11 @@ def topla(kontrol: bool = False) -> tuple[list[dict], list[str]]:
         r.encoding = r.encoding or "utf-8"
         satir, eksik = _satir(slug, url, data[slug], r.text)
         if eksik:
-            sorunlar.append(f"{slug} · {url} · eksik alan: {', '.join(eksik)}")
+            # Tek eksiği fotoğraf olan ürün feed dışında kalır ama feed'i
+            # durdurmaz: bu sitedeki bir içerik boşluğu, veri hatası değil.
+            # Kalan 70 ürünün fiyatı bir eksik fotoğraf yüzünden eskimesin.
+            nereye = uyarilar if eksik == [FOTOGRAF_YOK] else sorunlar
+            nereye.append(f"{slug} · {url} · eksik alan: {', '.join(eksik)}")
             continue
         satirlar.append(satir)
         print(f"  [{i}/{len(hedefler)}] {satir['id']} · {satir['price']} · {satir['availability']}")
@@ -171,7 +180,7 @@ def topla(kontrol: bool = False) -> tuple[list[dict], list[str]]:
             y = csv.DictWriter(f, fieldnames=SUTUNLAR)
             y.writeheader()
             y.writerows(satirlar)
-    return satirlar, sorunlar
+    return satirlar, sorunlar, uyarilar
 
 
 def main(argv=None):
@@ -179,11 +188,15 @@ def main(argv=None):
     ap.add_argument("--kontrol", action="store_true", help="dosya yazma, sadece denetle")
     a = ap.parse_args(argv)
 
-    satirlar, sorunlar = topla(kontrol=a.kontrol)
+    satirlar, sorunlar, uyarilar = topla(kontrol=a.kontrol)
     print(f"\n{len(satirlar)} ürün" + ("" if a.kontrol else f" → {CIKTI.relative_to(ROOT)}"))
     stoksuz = [s["id"] for s in satirlar if s["availability"] == "out of stock"]
     if stoksuz:
         print(f"stokta olmayan {len(stoksuz)}: {', '.join(stoksuz)}")
+    if uyarilar:
+        print(f"\n{len(uyarilar)} uyarı (ürün feed dışında, feed geçerli):")
+        for u in uyarilar:
+            print(f"  {u}")
     if sorunlar:
         print(f"\n{len(sorunlar)} sorun:")
         for s in sorunlar:
